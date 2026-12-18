@@ -1,0 +1,69 @@
+name: Validate Static Assets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate JSON, manifest, and sentence data
+        run: |
+          python3 - << 'EOF'
+          import json
+          from pathlib import Path
+
+          # 1. Validate manifest.json and referenced icons
+          manifest_path = Path("manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          assert isinstance(manifest, dict), "manifest.json must be a JSON object"
+          for icon in manifest.get("icons", []):
+              src = icon.get("src", "")
+              icon_path = Path(src)
+              assert icon_path.is_file(), f"Missing icon referenced in manifest.json: {src}"
+
+          # 2. Validate maindata.json schema
+          maindata_path = Path("maindata.json")
+          maindata = json.loads(maindata_path.read_text(encoding="utf-8"))
+          assert isinstance(maindata, dict) and len(maindata) > 0, "maindata.json must be a non-empty JSON object"
+          for word, entry in maindata.items():
+              assert isinstance(entry, dict), f"Entry for {word!r} must be an object"
+              assert isinstance(entry.get("ja"), list), f"Entry for {word!r} must have a 'ja' list"
+
+          # 3. Validate sentence.txt format (ja|en)
+          sentence_path = Path("sentence.txt")
+          lines = [line.strip() for line in sentence_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+          assert len(lines) > 0, "sentence.txt must not be empty"
+          for idx, line in enumerate(lines, start=1):
+              assert "|" in line, f"sentence.txt line {idx} missing '|' separator"
+              _, en = line.split("|", 1)
+              assert en.strip(), f"sentence.txt line {idx} has empty English sentence"
+
+          # 4. Validate required entrypoints exist
+          for required in ("index.html", "sw.js"):
+              assert Path(required).is_file(), f"Missing required file: {required}"
+
+          print(f"Validated {len(maindata)} dictionary entries and {len(lines)} example sentences.")
+          EOF
+
+      - name: Check sw.js syntax
+        run: node --check sw.js

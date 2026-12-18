@@ -1,0 +1,44 @@
+name: バグ報告
+description: 動作不良や表示崩れ、データ不備などの不具合を報告します
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 不具合の概要
+      description: どのような問題が発生しているか簡潔に記入してください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 問題を再現するための手順を記入してください。
+      placeholder: |
+        1. 検索欄に「...」と入力する
+        2. 「...」をクリックする
+        3. エラーが表示される
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待される動作
+      description: 本来どのように動作してほしいかを記入してください。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 実行環境（OS / ブラウザ）
+      placeholder: "例: macOS 15 / Chrome 131、iOS 18 / Safari"
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: 補足・スクリーンショット・コンソールログ
+      description: エラーログや画面キャプチャがあれば添付してください。
+    validations:
+      required: false

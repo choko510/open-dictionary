@@ -1,0 +1,26 @@
+name: 機能提案・データ改善
+description: 新機能のアイデアや辞書データ・例文の改善提案を送ります
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 解決したい課題・背景
+      description: 現在のアプリやデータで不便に感じている点や目的を記入してください。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案内容
+      description: 追加・改善したい機能やデータの内容を具体的に記入してください。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 補足・参考情報
+      description: 他の辞書アプリの挙動や参考リンクなどがあれば記入してください。
+    validations:
+      required: false
