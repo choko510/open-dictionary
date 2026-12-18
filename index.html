@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#2563eb">
+  <title>英和漢字辞書</title>
+  <link rel="manifest" href="./manifest.json">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-blue: #2563eb;
+      --tab-blue: #2563eb;
+      --bg-gray: #f4f6f9;
+      --surface: #ffffff;
+      --border-color: #dbe3ee;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --word-red: #dc2626;
+      --pos-bg: #2563eb;
+      --list-hover: #f7f9fc;
+      --list-active: #eef4ff;
+      --ring: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background: var(--bg-gray);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-header {
+      background: var(--primary-blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .search-bar {
+      flex: 1;
+      display: flex;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 40px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    #searchInput {
+      flex: 1;
+      border: none;
+      padding: 0 12px;
+      font-size: 1rem;
+      color: #111827;
+      background: transparent;
+      outline: none;
+    }
+
+    #searchInput::placeholder {
+      color: #94a3b8;
+    }
+
+    #searchBtn {
+      border: none;
+      border-left: 1px solid #e5e7eb;
+      padding: 0 16px;
+      min-height: 40px;
+      color: #ffffff;
+      background: #1e40af;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn {
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 96px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+    }
+
+    .action-btn-title {
+      font-size: 0.68rem;
+      margin-top: 2px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .action-btn-sub {
+      font-size: 0.6rem;
+      opacity: 0.86;
+      margin-top: 1px;
+    }
+
+    .search-tabs {
+      display: flex;
+      padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 56px;
+      z-index: 30;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 11px 0 10px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+    }
+
+    .tab.active {
+      color: var(--tab-blue);
+      border-bottom-color: var(--tab-blue);
+      background: #edf3ff;
+      font-weight: 800;
+    }
+
+    .app-main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .sidebar {
+      width: 28%;
+      min-width: 220px;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      background: #f8fbff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .sidebar-pane-title {
+      background: #dce8ff;
+      color: #1e3a8a;
+      padding: 8px 12px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #c7d8f3;
+    }
+
+    .list-tools {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e7edf5;
+      display: grid;
+      gap: 8px;
+      background: #fbfcfe;
+    }
+
+    .list-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      border: 1px solid #cfd8e3;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .filter-chip.active {
+      background: var(--primary-blue);
+      border-color: var(--primary-blue);
+      color: #ffffff;
+    }
+
+    .result-meta {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    mark {
+      background: #fff2a8;
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .result-list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      background: #ffffff;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: flex-start;
+      min-height: 54px;
+      padding: 10px 12px 10px 14px;
+      border-bottom: 1px solid #edf2f7;
+      cursor: pointer;
+      font-size: 1.02rem;
+      position: relative;
+      gap: 10px;
+    }
+
+    .result-item:hover {
+      background-color: var(--list-hover);
+    }
+
+    .result-item.active {
+      background-color: #e2ecff;
+      border-bottom-color: #cfdbf1;
+      font-weight: 700;
+    }
+
+    .result-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--primary-blue);
+    }
+
+    .bookmark-icon {
+      color: #c2ccd8;
+      margin-top: 1px;
+      font-size: 1.15rem;
+    }
+
+    .bookmark-icon.bookmarked {
+      color: #f59e0b;
+    }
+
+    .word-text-list {
+      display: block;
+      color: #334155;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .result-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-main {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .result-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #6b7280;
+      font-size: 0.73rem;
+      line-height: 1.2;
+    }
+
+    .result-tag {
+      border: 1px solid #d4e0f2;
+      background: #f5f9ff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.7rem;
+      color: #415a7c;
+      font-weight: 700;
+    }
+
+
+    .content {
+      flex: 1;
+      background: #f1f5fc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .detail-pane-title {
+      background: #dfe9f8;
+      color: #274c77;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #cdd9ea;
+    }
+
+    .detail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #ffffff;
+    }
+
+    .detail-empty {
+      color: #6b7280;
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    .word-detail {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #c9d8ee;
+      padding: 6px 0 10px;
+      margin-bottom: 16px;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #ffffff;
+    }
+
+    .detail-word-wrap {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .detail-word-label {
+      font-size: 0.74rem;
+      color: #64748b;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .detail-word {
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: var(--word-red);
+      line-height: 1.1;
+    }
+
+    .detail-word::before {
+      content: "";
+      margin-right: 0;
+    }
+
+    .detail-pronunciation {
+      font-size: 1.1rem;
+      color: var(--word-red);
+      margin-right: 10px;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-audio {
+      background: #1f4fc9;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      height: 30px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .example-audio {
+      background: #3f51b5;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      width: 24px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .detail-meta {
+      font-size: 0.84rem;
+      color: #6b7280;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .pos-block {
+      margin-bottom: 20px;
+    }
+
+    .pos-label {
+      display: inline-block;
+      background: #e8f0ff;
+      color: #1e40af;
+      border: 1px solid #c7d8ff;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .meaning-list {
+      list-style: none;
+    }
+
+    .meaning-item {
+      display: flex;
+      margin-bottom: 0;
+      line-height: 1.72;
+      padding: 10px 0;
+      border-bottom: 1px solid #e9eff7;
+    }
+
+    .meaning-number {
+      background: var(--pos-bg);
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      margin-right: 8px;
+      flex-shrink: 0;
+      margin-top: 5px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .meaning-text {
+      flex: 1;
+      color: #1f2937;
+      font-weight: 600;
+    }
+
+    .example-section {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid #e5eaf1;
+    }
+
+    .example-title {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .example-list {
+      list-style: none;
+    }
+
+    .example-item {
+      padding: 10px 0;
+      border-bottom: 1px dashed #d5deea;
+    }
+
+    .example-en-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .example-en {
+      flex: 1;
+      line-height: 1.45;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .example-ja {
+      margin-top: 4px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    .detail-audio.is-speaking,
+    .example-audio.is-speaking {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .no-examples {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .result-item:focus-visible,
+    .filter-chip:focus-visible,
+    .detail-audio:focus-visible,
+    .example-audio:focus-visible,
+    #searchBtn:focus-visible,
+    #searchInput:focus-visible,
+    .action-btn:focus-visible,
+    .tab:focus-visible,
+    .modal-close:focus-visible,
+    .modal-action:focus-visible,
+    .suggestion-btn:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(600px, 100%);
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e5eaf1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .modal-close {
+      border: 1px solid #d6e0ed;
+      background: white;
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      color: #4b5563;
+    }
+
+    .modal-form {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .modal-field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .modal-field label {
+      font-size: 0.82rem;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .modal-field input,
+    .modal-field textarea {
+      border: 1px solid #ced8e6;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.95rem;
+      width: 100%;
+      font-family: inherit;
+      background: white;
+      color: #1f2937;
+    }
+
+    .modal-field textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .modal-error {
+      font-size: 0.8rem;
+      color: #b00020;
+      min-height: 18px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .modal-action {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .modal-action.cancel {
+      background: #eef2f7;
+      color: #334155;
+    }
+
+    .modal-action.primary {
+      background: var(--primary-blue);
+      color: white;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.92);
+      color: white;
+      font-size: 0.85rem;
+      border-radius: 999px;
+      padding: 8px 14px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-suggestions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .suggestion-btn {
+      border: 1px solid #d4dce8;
+      border-radius: 999px;
+      background: white;
+      padding: 5px 10px;
+      font-size: 0.86rem;
+      color: #334155;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .loading-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      color: #64748b;
+      background: #ffffff;
+    }
+
+    @media (min-width: 769px) and (max-width: 1200px) {
+      .sidebar {
+        width: 32%;
+        max-width: 320px;
+      }
+
+      .detail-body {
+        padding: 16px;
+      }
+
+      .detail-word {
+        font-size: 1.8rem;
+      }
+
+      .example-en {
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-main {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-width: none;
+        height: 45%;
+      }
+
+      .content {
+        height: 55%;
+      }
+
+      .detail-body {
+        padding: 14px;
+      }
+
+      .app-header {
+        min-height: auto;
+        align-items: flex-start;
+        padding: 8px;
+      }
+
+      .search-bar {
+        min-height: 36px;
+      }
+
+      #searchBtn {
+        min-height: 36px;
+      }
+
+      .action-btn-sub {
+        display: none;
+      }
+
+      .detail-audio span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="検索ワードを入力..." autocomplete="off">
+      <button id="searchBtn">検索</button>
+    </div>
+    <button class="action-btn" id="registerExampleBtn" type="button" aria-label="選択中の語に例文を登録">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span class="action-btn-title">例文登録</span>
+      <span class="action-btn-sub">選択語に追加</span>
+    </button>
+  </header>
+
+  <nav class="search-tabs">
+    <div class="tab active" data-mode="headword">見出語検索</div>
+    <div class="tab" data-mode="fulltext">全文検索</div>
+  </nav>
+
+  <main class="app-main">
+    <div class="sidebar">
+      <div class="sidebar-pane-title">検索結果一覧</div>
+      <div class="list-tools">
+        <div class="list-filters" id="listFilters">
+          <button class="filter-chip active" data-filter="all" type="button">すべて</button>
+          <button class="filter-chip" data-filter="bookmarks" type="button">ブックマーク</button>
+          <button class="filter-chip" data-filter="history" type="button">履歴</button>
+        </div>
+        <div class="result-meta" id="resultMeta">結果 0 件</div>
+      </div>
+      <div id="loading" class="loading-container" style="display: none;">
+        データを読み込み中...
+      </div>
+      <ul id="resultList" class="result-list" role="listbox" aria-label="検索結果"></ul>
+    </div>
+    <div class="content">
+      <div class="detail-pane-title">詳細</div>
+      <div class="detail-body" id="detailContent">
+        <div class="detail-empty">
+          左のリストから単語を選択してください
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="exampleModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="exampleModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="exampleModalTitle">例文を登録</div>
+        <button class="modal-close" id="exampleModalClose" type="button" aria-label="閉じる">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form class="modal-form" id="exampleForm">
+        <div class="modal-field">
+          <label for="exampleWordInput">対象語</label>
+          <input id="exampleWordInput" type="text" readonly>
+        </div>
+        <div class="modal-field">
+          <label for="exampleEnInput">英語例文（必須）</label>
+          <textarea id="exampleEnInput" required></textarea>
+        </div>
+        <div class="modal-field">
+          <label for="exampleJaInput">日本語訳（任意）</label>
+          <textarea id="exampleJaInput"></textarea>
+        </div>
+        <div class="modal-error" id="exampleFormError" aria-live="assertive"></div>
+        <div class="modal-footer">
+          <button class="modal-action cancel" type="button" id="exampleModalCancel">キャンセル</button>
+          <button class="modal-action primary" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script>
+    const SEARCH_MODES = {
+      HEADWORD: 'headword',
+      FULLTEXT: 'fulltext'
+    };
+    const MODE_LABELS = {
+      [SEARCH_MODES.HEADWORD]: '見出語検索結果',
+      [SEARCH_MODES.FULLTEXT]: '全文検索結果'
+    };
+    const MODE_GUIDES = {
+      [SEARCH_MODES.HEADWORD]: '見出語検索: 単語を入力して候補を絞り込みます',
+      [SEARCH_MODES.FULLTEXT]: '全文検索: 見出語・意味・変化形をまとめて検索します'
+    };
+    const SEARCH_PLACEHOLDERS = {
+      [SEARCH_MODES.HEADWORD]: '見出語を入力...',
+      [SEARCH_MODES.FULLTEXT]: '語句・意味・変化形で検索...'
+    };
+    const LIST_FILTERS = {
+      ALL: 'all',
+      BOOKMARKS: 'bookmarks',
+      HISTORY: 'history'
+    };
+    const FILTER_LABELS = {
+      [LIST_FILTERS.ALL]: 'すべて',
+      [LIST_FILTERS.BOOKMARKS]: 'ブックマーク',
+      [LIST_FILTERS.HISTORY]: '履歴'
+    };
+    const MAX_RESULTS = 160;
+    const MAX_EXAMPLES = 8;
+    const MAX_HISTORY = 100;
+    const KOKORO_MODEL_ID = 'onnx-community/Kokoro-82M-ONNX';
+    const KOKORO_VOICE = 'af_bella';
+
+    // App State
+    let dictionaryData = [];
+    let fullTextData = [];
+    let sentenceExamples = [];
+    let entryByKey = new Map();
+    let currentSearchMode = SEARCH_MODES.HEADWORD;
+    let currentListFilter = LIST_FILTERS.ALL;
+    let currentSelectedEntry = null;
+    let currentResults = [];
+    let currentQuery = '';
+    let currentResultMap = new Map();
+    let bookmarks = loadStoredArray('dict_bookmarks')
+      .map(toBookmarkKey)
+      .filter((key, index, self) => self.indexOf(key) === index);
+    let recentHistory = loadStoredArray('dict_recent_history')
+      .map(toBookmarkKey)
+      .filter((key, index, self) => self.indexOf(key) === index);
+    let userExamples = loadStoredArray('dict_user_examples')
+      .filter(item => item && typeof item.en === 'string')
+      .map(item => ({
+        word: String(item.word || '').toLowerCase(),
+        en: String(item.en || '').trim(),
+        ja: String(item.ja || '').trim()
+      }))
+      .filter(item => item.en);
+
+    // DOM Elements
+    const searchInput = document.getElementById('searchInput');
+    const resultList = document.getElementById('resultList');
+    const loading = document.getElementById('loading');
+    const detailContent = document.getElementById('detailContent');
+    const searchBtn = document.getElementById('searchBtn');
+    const registerExampleBtn = document.getElementById('registerExampleBtn');
+    const searchGuide = document.getElementById('searchGuide');
+    const resultMeta = document.getElementById('resultMeta');
+    const toast = document.getElementById('toast');
+    const filterChipElements = Array.from(document.querySelectorAll('.filter-chip'));
+    const tabElements = Array.from(document.querySelectorAll('.tab'));
+    const exampleModal = document.getElementById('exampleModal');
+    const exampleModalClose = document.getElementById('exampleModalClose');
+    const exampleModalCancel = document.getElementById('exampleModalCancel');
+    const exampleForm = document.getElementById('exampleForm');
+    const exampleWordInput = document.getElementById('exampleWordInput');
+    const exampleEnInput = document.getElementById('exampleEnInput');
+    const exampleJaInput = document.getElementById('exampleJaInput');
+    const exampleFormError = document.getElementById('exampleFormError');
+
+    // TTS State
+    let kokoroTTS = null;
+    let kokoroLoadingPromise = null;
+    let audioContext = null;
+    let currentAudioSource = null;
+    let currentUtterance = null;
+    let currentSpeakingButton = null;
+    let speakToken = 0;
+    let toastTimer = null;
+    let lastFocusedElement = null;
+
+    saveBookmarks();
+    saveUserExamples();
+    saveRecentHistory();
+
+    async function loadDictionary() {
+      loading.style.display = 'flex';
+      loading.textContent = 'データを読み込み中...';
+      try {
+        const [mainResponse, sentenceResponse] = await Promise.all([
+          fetch('./maindata.json'),
+          fetch('./sentence.txt')
+        ]);
+
+        if (!mainResponse.ok) {
+          throw new Error(`maindata.json の読み込みに失敗しました: ${mainResponse.status}`);
+        }
+        if (!sentenceResponse.ok) {
+          throw new Error(`sentence.txt の読み込みに失敗しました: ${sentenceResponse.status}`);
+        }
+
+        const [mainDataRaw, sentenceText] = await Promise.all([
+          mainResponse.json(),
+          sentenceResponse.text()
+        ]);
+
+        dictionaryData = buildMainEntries(mainDataRaw);
+        fullTextData = [...dictionaryData];
+        sentenceExamples = parseSentenceExamples(sentenceText);
+        buildEntryMap();
+
+        loading.style.display = 'none';
+        updateSearchModeUI();
+        updateFilterUI();
+        applySearch();
+      } catch (error) {
+        loading.style.display = 'flex';
+        loading.textContent = '読み込みエラー';
+        detailContent.innerHTML = '<div class="detail-empty">辞書データの読み込みに失敗しました</div>';
+        console.error('Error loading dictionary:', error);
+      }
+    }
+
+    function buildEntryMap() {
+      entryByKey = new Map();
+      [...dictionaryData].forEach(entry => {
+        entryByKey.set(getEntryKey(entry), entry);
+      });
+    }
+
+    function buildMainEntries(rawData) {
+      const entries = Object.entries(rawData).map(([word, details]) => {
+        const jaList = Array.isArray(details.ja) ? details.ja : [];
+        const searchParts = [
+          word,
+          ...jaList,
+          details.singular || '',
+          details.past_tense || '',
+          details.past_participle || ''
+        ];
+
+        return {
+          type: 'main',
+          word,
+          wordLower: word.toLowerCase(),
+          ja: jaList,
+          rank: details.rank,
+          pos: details.pos,
+          singular: details.singular || '',
+          past_tense: details.past_tense || '',
+          past_participle: details.past_participle || '',
+          searchText: searchParts.join(' ').toLowerCase()
+        };
+      });
+
+      entries.sort((a, b) => {
+        if (a.rank && b.rank) return a.rank - b.rank;
+        if (a.rank) return -1;
+        if (b.rank) return 1;
+        return a.word.localeCompare(b.word);
+      });
+
+      return entries;
+    }
+
+    function parseSentenceExamples(text) {
+      return text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const separatorIndex = line.indexOf('|');
+          if (separatorIndex < 0) return null;
+          const ja = line.slice(0, separatorIndex).trim();
+          const en = line.slice(separatorIndex + 1).trim();
+          if (!en) return null;
+          return {
+            en,
+            ja,
+            enLower: en.toLowerCase()
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function setSearchMode(mode) {
+      if (!Object.values(SEARCH_MODES).includes(mode)) return;
+      currentSearchMode = mode;
+      updateSearchModeUI();
+      applySearch();
+    }
+
+    function setListFilter(filter) {
+      if (!Object.values(LIST_FILTERS).includes(filter)) return;
+      currentListFilter = filter;
+      updateFilterUI();
+      applySearch();
+    }
+
+    function updateSearchModeUI() {
+      searchInput.placeholder = SEARCH_PLACEHOLDERS[currentSearchMode];
+      tabElements.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.mode === currentSearchMode);
+      });
+    }
+
+    function updateFilterUI() {
+      filterChipElements.forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.filter === currentListFilter);
+      });
+    }
+
+    function applySearch() {
+      currentQuery = normalizeQuery(searchInput.value);
+      const baseResults = getSearchResults(currentQuery);
+      const filteredResults = applyListFilter(baseResults, currentQuery).slice(0, MAX_RESULTS);
+      currentResults = filteredResults;
+      renderList(filteredResults, currentQuery);
+      updateResultMeta(filteredResults.length);
+
+      if (filteredResults.length === 0) {
+        currentSelectedEntry = null;
+        renderEmptyState(currentQuery);
+        return;
+      }
+
+      const currentKey = currentSelectedEntry ? getEntryKey(currentSelectedEntry) : '';
+      const selectedEntry = filteredResults.find(entry => getEntryKey(entry) === currentKey) || filteredResults[0];
+      selectEntry(selectedEntry, { recordHistory: false, scrollIntoView: false });
+    }
+
+    function updateResultMeta(count) {
+      resultMeta.textContent = `結果 ${count} 件`;
+    }
+
+    function renderEmptyState(query) {
+      const suggestions = getSuggestions(query, 6);
+      const message = query
+        ? `「${escapeHtml(query)}」に一致する結果はありません`
+        : `${FILTER_LABELS[currentListFilter]}に表示できるデータがありません`;
+      detailContent.innerHTML = `
+        <div class="detail-empty">
+          <div>${message}</div>
+          ${suggestions.length ? `
+            <div class="empty-suggestions">
+              ${suggestions.map(item => `<button type="button" class="suggestion-btn" data-action="open-suggestion" data-entry-key="${escapeHtml(getEntryKey(item))}">${escapeHtml(item.word)}</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function getSuggestions(query, limit) {
+      const dataset = getDatasetForMode();
+      if (!dataset.length) return [];
+      if (!query) return dataset.slice(0, limit);
+      const reduced = query.length > 1 ? query.slice(0, query.length - 1) : query;
+      return dataset.filter(entry => entry.wordLower.includes(reduced) || entry.searchText.includes(reduced)).slice(0, limit);
+    }
+
+    function getDatasetForMode() {
+      if (currentSearchMode === SEARCH_MODES.HEADWORD) return dictionaryData;
+      return fullTextData;
+    }
+
+    function applyListFilter(baseResults, query) {
+      if (currentListFilter === LIST_FILTERS.ALL) return baseResults;
+
+      if (currentListFilter === LIST_FILTERS.BOOKMARKS) {
+        if (query) return baseResults.filter(entry => bookmarks.includes(getEntryKey(entry)));
+        return orderedByKeys(bookmarks, getDatasetForMode());
+      }
+
+      if (query) return baseResults.filter(entry => recentHistory.includes(getEntryKey(entry)));
+      return orderedByKeys(recentHistory, getDatasetForMode());
+    }
+
+    function orderedByKeys(keys, dataset) {
+      const allowed = new Set(dataset.map(getEntryKey));
+      const results = [];
+      keys.forEach(key => {
+        if (!allowed.has(key)) return;
+        const entry = entryByKey.get(key);
+        if (entry) results.push(entry);
+      });
+      return results;
+    }
+
+    function getSearchResults(query) {
+      if (currentSearchMode === SEARCH_MODES.HEADWORD) {
+        return searchHeadword(query);
+      }
+      return searchFullText(query);
+    }
+
+    function searchHeadword(query) {
+      if (!query) return dictionaryData.slice(0, MAX_RESULTS);
+
+      const startsWith = [];
+      const includes = [];
+      const inflection = [];
+
+      dictionaryData.forEach(entry => {
+        if (entry.wordLower.startsWith(query)) {
+          startsWith.push(entry);
+          return;
+        }
+        if (entry.wordLower.includes(query)) {
+          includes.push(entry);
+          return;
+        }
+        const forms = [entry.singular, entry.past_tense, entry.past_participle]
+          .filter(Boolean)
+          .map(value => value.toLowerCase());
+        if (forms.some(value => value.includes(query))) {
+          inflection.push(entry);
+        }
+      });
+
+      return [...startsWith, ...includes, ...inflection].slice(0, MAX_RESULTS);
+    }
+
+    function searchFullText(query) {
+      if (!query) {
+        return fullTextData.slice(0, MAX_RESULTS);
+      }
+
+      const terms = query.split(/\s+/).filter(Boolean);
+      const scored = [];
+
+      fullTextData.forEach(entry => {
+        if (!terms.every(term => entry.searchText.includes(term))) return;
+
+        let score = 0;
+        if (entry.wordLower === query) score += 200;
+        if (entry.wordLower.startsWith(query)) {
+          score += 120;
+        } else if (entry.wordLower.includes(query)) {
+          score += 60;
+        }
+        if (entry.searchText.includes(query)) score += 30;
+        if (entry.type === 'main' && entry.rank) {
+          score += Math.max(0, 60 - Math.min(entry.rank, 60));
+        }
+        scored.push({ entry, score });
+      });
+
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if ((a.entry.rank || 999999) !== (b.entry.rank || 999999)) {
+          return (a.entry.rank || 999999) - (b.entry.rank || 999999);
+        }
+        return a.entry.word.localeCompare(b.entry.word);
+      });
+
+      return scored.slice(0, MAX_RESULTS).map(item => item.entry);
+    }
+
+    function renderList(results, query) {
+      currentResultMap = new Map();
+      const activeKey = currentSelectedEntry ? getEntryKey(currentSelectedEntry) : '';
+
+      resultList.innerHTML = results.map(entry => {
+        const key = getEntryKey(entry);
+        currentResultMap.set(key, entry);
+        const isBookmarked = bookmarks.includes(key);
+        const isActive = key === activeKey;
+        const safeKey = escapeHtml(key);
+        const posLabel = escapeHtml(entry.pos || '品詞なし');
+        const rankLabel = Number.isFinite(entry.rank) ? `頻度 #${entry.rank}` : '頻度 -';
+        return `
+          <li class="result-item ${isActive ? 'active' : ''}" data-entry-key="${safeKey}" role="option" aria-selected="${isActive ? 'true' : 'false'}" tabindex="0">
+            <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star bookmark-icon ${isBookmarked ? 'bookmarked' : ''}" data-action="bookmark" data-entry-key="${safeKey}"></i>
+            <div class="result-info">
+              <div class="result-main">
+                <span class="word-text-list">${highlightText(entry.word, query)}</span>
+              </div>
+              <div class="result-sub">
+                <span class="result-tag">${posLabel}</span>
+              </div>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function selectEntry(entry, options = {}) {
+      const { recordHistory = true, scrollIntoView = true } = options;
+      currentSelectedEntry = entry;
+      updateActiveResultItem(scrollIntoView);
+      renderDetail(entry);
+      if (recordHistory) addRecentHistory(entry);
+    }
+
+    function updateActiveResultItem(scrollIntoView = false) {
+      const activeKey = currentSelectedEntry ? getEntryKey(currentSelectedEntry) : '';
+      document.querySelectorAll('.result-item').forEach(item => {
+        const isActive = item.dataset.entryKey === activeKey;
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive && scrollIntoView) {
+          item.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderDetail(entry) {
+      const meanings = (entry.ja || []).map((meaning, index) => `
+        <li class="meaning-item">
+          <span class="meaning-number">${index + 1}</span>
+          <span class="meaning-text">${escapeHtml(meaning)}</span>
+        </li>
+      `).join('');
+
+      const metaParts = [];
+      if (entry.singular) {
+        metaParts.push(`【複数形】${escapeHtml(entry.singular)}`);
+      }
+      if (entry.past_tense || entry.past_participle) {
+        metaParts.push(`【変化】${escapeHtml(entry.past_tense || '-')} / ${escapeHtml(entry.past_participle || '-')}`);
+      }
+      const examples = collectExamples(entry, MAX_EXAMPLES);
+      const examplesHtml = examples.length
+        ? `
+          <ul class="example-list">
+            ${examples.map(example => {
+          const safeEn = escapeHtml(example.en);
+          const highlightedEn = safeEn.replace(
+            new RegExp(escapeRegExp(entry.word), 'gi'),
+            '<b>$&</b>'
+          );
+          return `
+              <li class="example-item">
+                <div class="example-en-row">
+                  <span class="example-en">${highlightedEn}</span>
+                  <button class="example-audio" data-speak-text="${encodeURIComponent(example.en)}" title="例文を読み上げ" type="button">
+                    <i class="fa-solid fa-volume-high" style="font-size: 0.65rem;"></i>
+                  </button>
+                </div>
+                ${example.ja ? `<div class="example-ja">${escapeHtml(example.ja)}</div>` : ''}
+              </li>
+            `;
+        }).join('')}
+          </ul>
+        `
+        : '<div class="no-examples">sentence.txt または登録例文で一致する例文がありません。</div>';
+
+      detailContent.innerHTML = `
+        <div class="word-detail">
+          <div class="detail-header">
+            <div class="detail-word-wrap">
+              <span class="detail-word-label">見出し語</span>
+              <span class="detail-word">${escapeHtml(entry.word)}</span>
+            </div>
+            <div class="detail-actions">
+              <button class="detail-audio" data-speak-text="${encodeURIComponent(entry.word)}" title="見出語を読み上げ" type="button">
+                <i class="fa-solid fa-volume-high" style="font-size: 0.72rem;"></i><span>音声</span>
+              </button>
+            </div>
+          </div>
+          ${metaParts.length ? `<div class="detail-meta">${metaParts.join(' / ')}</div>` : ''}
+          <div class="pos-block">
+            ${entry.pos ? `<div class="pos-label">${escapeHtml(entry.pos)}</div>` : ''}
+            <ul class="meaning-list">
+              ${meanings || '<li class="meaning-item"><span class="meaning-text">意味データがありません</span></li>'}
+            </ul>
+          </div>
+          <div class="example-section">
+            <h3 class="example-title">例文</h3>
+            ${examplesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function collectExamples(entry, limit) {
+      const fromUser = getUserExamples(entry, limit);
+      const fromSentence = getSentenceExamples(entry, limit);
+      const merged = [];
+      const seen = new Set();
+
+      [...fromUser, ...fromSentence].forEach(example => {
+        const key = example.en.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        merged.push(example);
+      });
+
+      return merged.slice(0, limit);
+    }
+
+    function getSentenceExamples(entry, limit) {
+      const query = entry.wordLower;
+      if (!query) return [];
+      const isPhrase = query.includes(' ');
+      const matched = [];
+
+      for (const example of sentenceExamples) {
+        if (matchesExampleText(example.enLower, query, isPhrase)) {
+          matched.push({
+            en: example.en,
+            ja: example.ja,
+            source: 'sentence.txt'
+          });
+        }
+        if (matched.length >= limit) break;
+      }
+
+      return matched;
+    }
+
+    function getUserExamples(entry, limit) {
+      const query = entry.wordLower;
+      if (!query) return [];
+      const isPhrase = query.includes(' ');
+
+      return userExamples
+        .filter(example => {
+          if (example.word === query) return true;
+          return matchesExampleText(example.en.toLowerCase(), query, isPhrase);
+        })
+        .slice(0, limit)
+        .map(example => ({
+          en: example.en,
+          ja: example.ja,
+          source: '登録例文'
+        }));
+    }
+
+    function matchesExampleText(sentenceLower, queryLower, isPhrase) {
+      if (isPhrase) {
+        return sentenceLower.includes(queryLower);
+      }
+      const tokens = sentenceLower.match(/[a-z0-9']+/g) || [];
+      return tokens.includes(queryLower);
+    }
+
+    function openRegisterModal() {
+      if (!currentSelectedEntry) {
+        showToast('先に単語または成句を選択してください');
+        return;
+      }
+      lastFocusedElement = document.activeElement;
+      exampleWordInput.value = currentSelectedEntry.word;
+      exampleEnInput.value = '';
+      exampleJaInput.value = '';
+      exampleFormError.textContent = '';
+      exampleModal.classList.add('open');
+      exampleModal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => exampleEnInput.focus(), 0);
+    }
+
+    function closeRegisterModal() {
+      exampleModal.classList.remove('open');
+      exampleModal.setAttribute('aria-hidden', 'true');
+      exampleFormError.textContent = '';
+      if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus();
+      }
+    }
+
+    function submitRegisterModal(event) {
+      event.preventDefault();
+      if (!currentSelectedEntry) return;
+      const en = String(exampleEnInput.value || '').trim();
+      const ja = String(exampleJaInput.value || '').trim();
+      if (!en) {
+        exampleFormError.textContent = '英語例文は必須です。';
+        exampleEnInput.focus();
+        return;
+      }
+
+      const duplicated = userExamples.some(example =>
+        example.word === currentSelectedEntry.wordLower &&
+        example.en.toLowerCase() === en.toLowerCase()
+      );
+      if (duplicated) {
+        exampleFormError.textContent = '同じ例文が既に登録されています。';
+        return;
+      }
+
+      userExamples.unshift({
+        word: currentSelectedEntry.wordLower,
+        en,
+        ja
+      });
+      saveUserExamples();
+      closeRegisterModal();
+      renderDetail(currentSelectedEntry);
+      showToast('例文を保存しました');
+    }
+
+    function normalizeQuery(text) {
+      return String(text || '').trim().toLowerCase();
+    }
+
+    function getEntryKey(entry) {
+      return `${entry.type}:${entry.word}`;
+    }
+
+    function toBookmarkKey(value) {
+      const text = String(value || '');
+      return text.includes(':') ? text : `main:${text}`;
+    }
+
+    function saveBookmarks() {
+      localStorage.setItem('dict_bookmarks', JSON.stringify(bookmarks));
+    }
+
+    function saveUserExamples() {
+      localStorage.setItem('dict_user_examples', JSON.stringify(userExamples));
+    }
+
+    function saveRecentHistory() {
+      localStorage.setItem('dict_recent_history', JSON.stringify(recentHistory));
+    }
+
+    function loadStoredArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.error(`${key} の読み込みに失敗しました`, error);
+        return [];
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(value) {
+      return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, query) {
+      const terms = String(query || '').split(/\s+/).filter(Boolean);
+      if (!terms.length) return escapeHtml(text);
+
+      let segments = [{ text: String(text), matched: false }];
+      terms.forEach(term => {
+        const regex = new RegExp(`(${escapeRegExp(term)})`, 'ig');
+        const next = [];
+        segments.forEach(segment => {
+          if (segment.matched) {
+            next.push(segment);
+            return;
+          }
+          segment.text.split(regex).forEach(part => {
+            if (!part) return;
+            next.push({
+              text: part,
+              matched: part.toLowerCase() === term.toLowerCase()
+            });
+          });
+        });
+        segments = next;
+      });
+
+      return segments.map(segment => {
+        if (segment.matched) return `<mark>${escapeHtml(segment.text)}</mark>`;
+        return escapeHtml(segment.text);
+      }).join('');
+    }
+
+    function toggleBookmark(entryKey, iconElement) {
+      const index = bookmarks.indexOf(entryKey);
+      if (index === -1) {
+        bookmarks.push(entryKey);
+      } else {
+        bookmarks.splice(index, 1);
+      }
+      saveBookmarks();
+
+      if (currentListFilter === LIST_FILTERS.BOOKMARKS) {
+        applySearch();
+        return;
+      }
+
+      const isBookmarked = bookmarks.includes(entryKey);
+      iconElement.classList.toggle('bookmarked', isBookmarked);
+      iconElement.classList.toggle('fa-solid', isBookmarked);
+      iconElement.classList.toggle('fa-regular', !isBookmarked);
+    }
+
+    function addRecentHistory(entry) {
+      const key = getEntryKey(entry);
+      const index = recentHistory.indexOf(key);
+      if (index >= 0) recentHistory.splice(index, 1);
+      recentHistory.unshift(key);
+      if (recentHistory.length > MAX_HISTORY) {
+        recentHistory = recentHistory.slice(0, MAX_HISTORY);
+      }
+      saveRecentHistory();
+    }
+
+    function debounce(callback, delay) {
+      let timeoutId = null;
+      return (...args) => {
+        if (timeoutId) clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => callback(...args), delay);
+      };
+    }
+
+    function showToast(message) {
+      if (!message) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function decodeSpeakText(encoded) {
+      try {
+        return decodeURIComponent(encoded || '');
+      } catch (error) {
+        console.error('読み上げ文字列の復元に失敗しました', error);
+        return '';
+      }
+    }
+
+    function clearSpeakingButton() {
+      if (!currentSpeakingButton) return;
+      currentSpeakingButton.disabled = false;
+      currentSpeakingButton.classList.remove('is-speaking');
+      currentSpeakingButton = null;
+    }
+
+    function markSpeakingButton(button) {
+      clearSpeakingButton();
+      if (!button) return;
+      currentSpeakingButton = button;
+      button.disabled = true;
+      button.classList.add('is-speaking');
+    }
+
+    function stopSpeaking() {
+      speakToken += 1;
+      if (currentAudioSource) {
+        try {
+          currentAudioSource.stop();
+        } catch (error) {
+          console.warn('音声停止時のエラー', error);
+        }
+        currentAudioSource = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      currentUtterance = null;
+      clearSpeakingButton();
+    }
+
+    async function ensureKokoro() {
+      if (kokoroTTS) return kokoroTTS;
+      if (kokoroLoadingPromise) return kokoroLoadingPromise;
+
+      kokoroLoadingPromise = (async () => {
+        const { KokoroTTS } = await import('https://cdn.jsdelivr.net/npm/kokoro-js/+esm');
+        try {
+          return await KokoroTTS.from_pretrained(KOKORO_MODEL_ID, {
+            dtype: 'fp32',
+            device: 'webgpu'
+          });
+        } catch (webGpuError) {
+          console.warn('WebGPU初期化に失敗したためWASMに切り替えます', webGpuError);
+          return KokoroTTS.from_pretrained(KOKORO_MODEL_ID, {
+            dtype: 'fp32',
+            device: 'wasm'
+          });
+        }
+      })();
+
+      try {
+        kokoroTTS = await kokoroLoadingPromise;
+        return kokoroTTS;
+      } finally {
+        kokoroLoadingPromise = null;
+      }
+    }
+
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    async function playFloat32Audio(audioArray, sampleRate) {
+      const context = getAudioContext();
+      if (context.state === 'suspended') {
+        await context.resume();
+      }
+      const floatData = new Float32Array(audioArray);
+      const buffer = context.createBuffer(1, floatData.length, sampleRate);
+      buffer.copyToChannel(floatData, 0);
+
+      await new Promise(resolve => {
+        const source = context.createBufferSource();
+        currentAudioSource = source;
+        source.buffer = buffer;
+        source.connect(context.destination);
+        source.onended = () => {
+          if (currentAudioSource === source) currentAudioSource = null;
+          resolve();
+        };
+        source.start();
+      });
+    }
+
+    function speakWithSpeechSynthesis(text) {
+      if (!('speechSynthesis' in window)) {
+        throw new Error('speechSynthesis が利用できません');
+      }
+      return new Promise((resolve, reject) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        currentUtterance = utterance;
+        utterance.lang = /[ぁ-んァ-ヶ一-龠]/.test(text) ? 'ja-JP' : 'en-US';
+        utterance.onend = () => {
+          currentUtterance = null;
+          resolve();
+        };
+        utterance.onerror = error => {
+          currentUtterance = null;
+          reject(error);
+        };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    async function speakText(text, triggerButton) {
+      const targetText = String(text || '').trim();
+      if (!targetText) return;
+
+      const token = speakToken + 1;
+      stopSpeaking();
+      speakToken = token;
+      markSpeakingButton(triggerButton);
+
+      try {
+        const tts = await ensureKokoro();
+        const audio = await tts.generate(targetText, { voice: KOKORO_VOICE });
+        if (token !== speakToken) return;
+        await playFloat32Audio(audio.audio, 24000);
+      } catch (error) {
+        console.warn('Kokoro読み上げに失敗したためSpeechSynthesisを使用します', error);
+        if (token !== speakToken) return;
+        await speakWithSpeechSynthesis(targetText);
+      } finally {
+        if (token === speakToken) {
+          clearSpeakingButton();
+        }
+      }
+    }
+
+    function moveSelection(step) {
+      if (!currentResults.length) return;
+      const activeKey = currentSelectedEntry ? getEntryKey(currentSelectedEntry) : '';
+      let index = currentResults.findIndex(entry => getEntryKey(entry) === activeKey);
+      if (index < 0) {
+        index = step > 0 ? -1 : 0;
+      }
+      const nextIndex = (index + step + currentResults.length) % currentResults.length;
+      selectEntry(currentResults[nextIndex], { recordHistory: true, scrollIntoView: true });
+    }
+
+    const debouncedSearch = debounce(applySearch, 120);
+
+    tabElements.forEach(tab => {
+      tab.addEventListener('click', () => {
+        setSearchMode(tab.dataset.mode);
+      });
+    });
+
+    filterChipElements.forEach(chip => {
+      chip.addEventListener('click', () => {
+        setListFilter(chip.dataset.filter);
+      });
+    });
+
+    resultList.addEventListener('click', event => {
+      const bookmarkIcon = event.target.closest('[data-action="bookmark"]');
+      if (bookmarkIcon) {
+        toggleBookmark(bookmarkIcon.dataset.entryKey, bookmarkIcon);
+        return;
+      }
+
+      const item = event.target.closest('.result-item');
+      if (!item) return;
+      const entry = currentResultMap.get(item.dataset.entryKey);
+      if (!entry) return;
+      selectEntry(entry, { recordHistory: true, scrollIntoView: false });
+    });
+
+    resultList.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        moveSelection(1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        moveSelection(-1);
+      }
+    });
+
+    detailContent.addEventListener('click', event => {
+      const button = event.target.closest('[data-speak-text]');
+      if (button) {
+        const text = decodeSpeakText(button.dataset.speakText);
+        speakText(text, button);
+        return;
+      }
+
+      const suggestionButton = event.target.closest('[data-action="open-suggestion"]');
+      if (!suggestionButton) return;
+      const entry = entryByKey.get(suggestionButton.dataset.entryKey);
+      if (!entry) return;
+      searchInput.value = entry.word;
+      applySearch();
+      selectEntry(entry, { recordHistory: true, scrollIntoView: true });
+    });
+
+    searchInput.addEventListener('input', debouncedSearch);
+    searchInput.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        moveSelection(1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        moveSelection(-1);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        if (currentSelectedEntry) {
+          selectEntry(currentSelectedEntry, { recordHistory: true, scrollIntoView: true });
+        } else {
+          applySearch();
+        }
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        searchInput.value = '';
+        applySearch();
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
+
+      if (event.key === 'Escape' && exampleModal.classList.contains('open')) {
+        event.preventDefault();
+        closeRegisterModal();
+        return;
+      }
+
+      if (event.key === '/' && !inInput && !exampleModal.classList.contains('open')) {
+        event.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    searchBtn.addEventListener('click', applySearch);
+    registerExampleBtn.addEventListener('click', openRegisterModal);
+    exampleModalClose.addEventListener('click', closeRegisterModal);
+    exampleModalCancel.addEventListener('click', closeRegisterModal);
+    exampleModal.addEventListener('click', event => {
+      if (event.target === exampleModal) closeRegisterModal();
+    });
+    exampleForm.addEventListener('submit', submitRegisterModal);
+
+    // Initialize
+    loadDictionary();
+  </script>
+</body>
+
+</html>
